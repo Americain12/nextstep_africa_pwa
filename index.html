@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextStep Africa — Bourses, Emplois &amp; Opportunités</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#131B4D">
+<script src="https://cdn.kkiapay.me/k.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root{
+    --navy: #131B4D;
+    --navy-2: #1C265E;
+    --red: #E8192C;
+    --gold: #F4B400;
+    --green: #1F9D55;
+    --bg: #F5F6F9;
+    --card: #FFFFFF;
+    --line: #E6E8F0;
+    --text: #171A2E;
+    --muted: #6B7080;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; background:var(--bg); color:var(--text); }
+  a{ text-decoration:none; color:inherit; }
+  ul{ list-style:none; }
+  img{ max-width:100%; display:block; }
+
+  /* ---------- TOP UTILITY BAR ---------- */
+  .topbar{
+    background:var(--navy); color:#C9CEE8; font-size:12.5px;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 5vw;
+  }
+  .topbar .socials{ display:flex; gap:18px; }
+  .topbar .socials a{ color:#C9CEE8; display:flex; align-items:center; gap:5px; }
+  .topbar .socials a:hover{ color:#fff; }
+  .topbar .actions{ display:flex; gap:16px; align-items:center; }
+  .topbar .actions a{ color:#EDEFFA; }
+  .btn-sub{
+    background:var(--red); color:#fff !important; font-weight:600;
+    padding:6px 14px; border-radius:5px; display:flex; align-items:center; gap:6px;
+  }
+
+  /* ---------- HEADER / NAV ---------- */
+  header{ background:#fff; border-bottom:1px solid var(--line); }
+  .navwrap{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; gap:24px; flex-wrap:wrap;
+  }
+  .logo{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:22px; letter-spacing:-0.3px; color:var(--navy); }
+  .logo .mark{ width:34px; height:30px; position:relative; }
+  .logo .mark svg{ width:100%; height:100%; }
+  .logo .ns{ color:var(--navy); }
+  .logo .step{ color:var(--red); }
+
+  .search-box{
+    flex:1; max-width:420px; display:flex; align-items:center;
+    background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 14px; gap:8px;
+  }
+  .search-box input{ border:none; background:transparent; outline:none; font-size:14px; width:100%; color:var(--text); }
+
+  nav.mainnav{ background:var(--navy); }
+  .navlist{ display:flex; gap:2px; padding:0 5vw; overflow-x:auto; }
+  .navlist li a{
+    display:block; padding:13px 16px; color:#D6DAF2; font-size:14px; font-weight:600; white-space:nowrap;
+    border-bottom:3px solid transparent;
+  }
+  .navlist li a:hover, .navlist li a.active{ color:#fff; border-bottom-color:var(--gold); }
+
+  /* ---------- FLASH INFO ---------- */
+  .flash{ background:var(--red); color:#fff; display:flex; align-items:center; overflow:hidden; }
+  .flash .tag{ background:#B3111F; padding:9px 16px; font-weight:800; font-size:12.5px; letter-spacing:0.5px; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .flash .tag .dot{ width:7px; height:7px; border-radius:50%; background:#fff; animation:blink 1.4s infinite; }
+  @keyframes blink{ 50%{ opacity:0.2; } }
+  .flash-track{ white-space:nowrap; overflow:hidden; flex:1; }
+  .flash-track span{ display:inline-block; padding:9px 40px 9px 0; font-size:13.5px; animation: scroll-left 28s linear infinite; }
+  @keyframes scroll-left{ 0%{ transform:translateX(100%);} 100%{ transform:translateX(-100%);} }
+
+  /* ---------- SECTIONS ---------- */
+  .section{ padding:44px 5vw; }
+  .section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+  .section-head h2{
+    font-size:22px; font-weight:800; color:var(--navy); position:relative; padding-left:16px;
+  }
+  .section-head h2::before{ content:""; position:absolute; left:0; top:2px; bottom:2px; width:6px; background:var(--gold); border-radius:3px; }
+  .section-head a.more{ font-size:13.5px; font-weight:700; color:var(--red); }
+
+  .cards-row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:20px; }
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden;
+    display:flex; flex-direction:column; transition: box-shadow .15s ease, transform .15s ease; cursor:pointer;
+  }
+  .card:hover{ box-shadow:0 12px 28px rgba(19,27,77,0.12); transform:translateY(-2px); }
+  .card .thumb{
+    height:130px; background:linear-gradient(135deg,var(--navy),var(--navy-2));
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .card .thumb .badge-new{
+    position:absolute; top:10px; left:10px; background:var(--green); color:#fff; font-size:10.5px; font-weight:800;
+    padding:4px 9px; border-radius:4px; letter-spacing:0.4px;
+  }
+  .card .thumb .initials{ color:#fff; font-size:30px; font-weight:800; opacity:0.85; }
+  .card .body{ padding:16px; flex:1; display:flex; flex-direction:column; }
+  .card .type{ font-size:11px; font-weight:800; color:var(--red); letter-spacing:0.5px; margin-bottom:6px; }
+  .card h3{ font-size:15.5px; line-height:1.35; margin-bottom:8px; color:var(--text); }
+  .card .country{ font-size:12.5px; color:var(--muted); margin-bottom:14px; display:flex; align-items:center; gap:5px; }
+  .card .foot{ margin-top:auto; display:flex; justify-content:space-between; align-items:center; }
+  .card .deadline{ font-size:11.5px; color:var(--muted); }
+  .card .lockbtn{
+    font-size:12px; font-weight:700; color:var(--navy); background:#EFF1FA; border:1px solid var(--line);
+    padding:7px 12px; border-radius:6px; display:flex; align-items:center; gap:5px;
+  }
+
+  /* ---------- DETAIL OVERLAY ---------- */
+  .overlay{ position:fixed; inset:0; background:rgba(15,18,40,0.55); display:none; align-items:flex-start; justify-content:center; z-index:200; overflow-y:auto; padding:30px 16px; }
+  .overlay.open{ display:flex; }
+  .detail{ background:#fff; width:100%; max-width:640px; border-radius:14px; overflow:hidden; margin-top:20px; }
+  .detail-head{ background:linear-gradient(120deg,var(--navy),var(--navy-2)); color:#fff; padding:24px; position:relative; }
+  .detail-head button.close{ position:absolute; top:16px; right:16px; background:rgba(255,255,255,0.15); border:none; color:#fff; width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer; }
+  .detail-head .type{ color:var(--gold); font-size:12px; font-weight:800; letter-spacing:0.5px; margin-bottom:8px; }
+  .detail-head h2{ font-size:21px; line-height:1.3; }
+
+  .detail-body{ padding:22px 24px; }
+  .infogrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+  .infobox{ background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .infobox .lbl{ font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px; }
+  .infobox .val{ font-size:13.5px; font-weight:700; color:var(--navy); }
+
+  .teaser-text{ font-size:14px; line-height:1.65; color:#3A3F55; margin-bottom:20px; }
+
+  .locked-section{ position:relative; border:1px dashed #C9CEE8; border-radius:10px; padding:18px; background:#FAFBFF; }
+  .locked-section h4{ font-size:14px; color:var(--navy); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+  .locked-lines .blurline{ height:10px; background:linear-gradient(90deg,#E3E6F2,#EDEFF7); border-radius:5px; margin-bottom:8px; }
+  .locked-lines .blurline.w1{ width:96%; } .locked-lines .blurline.w2{ width:82%; } .locked-lines .blurline.w3{ width:68%; }
+
+  .locked-real-text{
+    position:relative; max-height:98px; overflow:hidden;
+    font-size:14px; line-height:1.7; color:#3A3F55; margin-bottom:16px;
+  }
+  .locked-real-text::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:64px;
+    background: linear-gradient(180deg, rgba(250,251,255,0), #FAFBFF 85%);
+  }
+  .unlock-cta{
+    margin-top:14px; width:100%; background:var(--red); color:#fff; font-weight:700; font-size:14.5px;
+    padding:13px; border:none; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .price-note{ text-align:center; font-size:12px; color:var(--muted); margin-top:8px; }
+
+  .unlocked-content{ display:none; font-size:14px; line-height:1.7; color:#272B3D; }
+  .unlocked-content.show{ display:block; }
+  .unlocked-content .ok-tag{ color:var(--green); font-weight:800; font-size:12.5px; margin-bottom:10px; }
+
+  /* ---------- PAYMENT MODAL ---------- */
+  .paymodal{ position:fixed; inset:0; background:rgba(15,18,40,0.65); display:none; align-items:center; justify-content:center; z-index:300; padding:20px; }
+  .paymodal.open{ display:flex; }
+  .paycard{ background:#fff; width:100%; max-width:420px; border-radius:14px; padding:24px; max-height:88vh; overflow-y:auto; }
+  .paycard h3{ font-size:18px; color:var(--navy); margin-bottom:4px; }
+  .paycard .sub{ font-size:13px; color:var(--muted); margin-bottom:18px; }
+  .paytabs{ display:flex; gap:6px; margin-bottom:14px; border-bottom:1px solid var(--line); }
+  .paytabs button{ background:none; border:none; font-size:13px; font-weight:700; color:var(--muted); padding:9px 4px; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1px; }
+  .paytabs button.active{ color:var(--red); border-bottom-color:var(--red); }
+  .paylist{ display:flex; flex-direction:column; gap:9px; margin-bottom:16px; }
+  .paymethod{ display:flex; align-items:center; justify-content:space-between; border:1px solid var(--line); border-radius:9px; padding:12px 14px; cursor:pointer; font-size:14px; }
+  .paymethod:hover{ border-color:#B7BEDB; }
+  .paymethod.sel{ border-color:var(--gold); background:#FFF8E6; }
+  .paydetail{ display:none; background:var(--bg); border-radius:9px; padding:14px; margin-bottom:16px; font-size:13px; }
+  .paydetail.show{ display:block; }
+  .paydetail .row{ display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed var(--line); }
+  .paydetail .row:last-child{ border:none; }
+  .paydetail .row span:first-child{ color:var(--muted); }
+  .codeinput{ width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:9px; font-size:14px; text-align:center; letter-spacing:2px; margin-bottom:10px; }
+  .btn-full{ width:100%; background:var(--navy); color:#fff; font-weight:700; padding:12px; border:none; border-radius:9px; cursor:pointer; font-size:14.5px; }
+  .hint{ font-size:11.5px; color:var(--muted); text-align:center; margin-top:10px; line-height:1.5; }
+
+  footer{ background:var(--navy); color:#B9BFE0; padding:50px 5vw 24px 5vw; margin-top:20px; }
+  .foot-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:30px; margin-bottom:30px; }
+  .foot-grid h4{ color:#fff; font-size:14px; margin-bottom:14px; }
+  .foot-grid li{ margin-bottom:9px; font-size:13.5px; }
+  .foot-bottom{ border-top:1px solid #2A3470; padding-top:18px; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+  @media (max-width:700px){
+    .infogrid{ grid-template-columns:1fr 1fr; }
+    .navlist{ gap:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="socials">
+    <a href="https://www.facebook.com/profile.php?id=61592920835694" target="_blank" rel="noopener" title="Facebook">📘 Facebook</a>
+    <a href="https://wa.me/2290151159799" target="_blank" rel="noopener" title="WhatsApp">💬 WhatsApp</a>
+  </div>
+  <div class="actions">
+    <a href="#">Se connecter</a>
+    <a href="#" class="btn-sub">★ S'abonner</a>
+  </div>
+</div>
+
+<header>
+  <div class="navwrap">
+    <div class="logo">
+      <span class="mark">
+        <svg viewBox="0 0 40 36" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="14,2 24,2 19,12" fill="#1F9D55"/>
+          <polygon points="20,2 30,2 25,12" fill="#F4B400"/>
+          <polygon points="17,10 27,10 22,20" fill="#E8192C"/>
+        </svg>
+      </span>
+      <span class="ns">NEXT</span><span class="step">STEP</span>&nbsp;AFRICA
+    </div>
+    <div class="search-box">
+      🔎 <input type="text" placeholder="Rechercher une bourse, un emploi, un concours...">
+    </div>
+  </div>
+  <nav class="mainnav">
+    <ul class="navlist">
+      <li><a href="#" class="active">Accueil</a></li>
+      <li><a href="#">Actualités</a></li>
+      <li><a href="#bourses">Bourses</a></li>
+      <li><a href="#emplois">Emploi</a></li>
+      <li><a href="#formation">Formation</a></li>
+      <li><a href="#financement">Entrepreneuriat</a></li>
+      <li><a href="#">Concours Nationaux</a></li>
+      <li><a href="#financement">Financement</a></li>
+      <li><a href="#competitions">Compétitions</a></li>
+      <li><a href="#contact">Contacts</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="flash">
+  <div class="tag"><span class="dot"></span> FLASH INFO</div>
+  <div class="flash-track">
+    <span>Nouvelle bourse d'excellence pour étudiants africains — candidatures ouvertes • Un grand groupe recrute 40 jeunes diplômés à Abidjan et Cotonou • Concours national de la fonction publique : dates officielles annoncées • Programme de financement pour jeunes entrepreneurs — jusqu'à 2 000 000 FCFA</span>
+  </div>
+</div>
+
+<section class="section" id="bourses">
+  <div class="section-head">
+    <h2>Bourses d'études</h2>
+    <a href="#" class="more">Voir plus →</a>
+  </div>
+  <div class="cards-row" id="grid-bourses"></div>
+</section>
+
+<section class="section" id="emplois" style="background:#fff;">
+  <div class="section-head">
+    <h2>Offres d'emploi</h2>
+    <a href="#" class="more">Voir plus →</a>
+  </div>
+  <div class="cards-row" id="grid-emplois"></div>
+</section>
+
+<section class="section" id="formation">
+  <div class="section-head">
+    <h2>Programmes de formation</h2>
+    <a href="#" class="more">Voir plus →</a>
+  </div>
+  <div class="cards-row" id="grid-formations"></div>
+</section>
+
+<section class="section" id="financement" style="background:#fff;">
+  <div class="section-head">
+    <h2>Entrepreneuriat &amp; Financement</h2>
+    <a href="#" class="more">Voir plus →</a>
+  </div>
+  <div class="cards-row" id="grid-financement"></div>
+</section>
+
+<section class="section" id="competitions">
+  <div class="section-head">
+    <h2>Concours &amp; Compétitions</h2>
+    <a href="#" class="more">Voir plus →</a>
+  </div>
+  <div class="cards-row" id="grid-competitions"></div>
+</section>
+
+<section class="section" id="contact" style="background:#fff;">
+  <div class="section-head">
+    <h2>Nous contacter</h2>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; max-width:800px;">
+    <a href="https://wa.me/2290151159799" target="_blank" rel="noopener" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:20px; display:flex; align-items:center; gap:14px;">
+      <span style="font-size:26px;">💬</span>
+      <span><span style="display:block; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:0.5px;">WHATSAPP</span><span style="font-weight:700; color:var(--navy);">+229 01 51 15 97 99</span></span>
+    </a>
+    <a href="mailto:nextstepafrica@gmail.com" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:20px; display:flex; align-items:center; gap:14px;">
+      <span style="font-size:26px;">✉️</span>
+      <span><span style="display:block; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:0.5px;">EMAIL</span><span style="font-weight:700; color:var(--navy);">nextstepafrica@gmail.com</span></span>
+    </a>
+    <a href="https://www.facebook.com/profile.php?id=61592920835694" target="_blank" rel="noopener" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:20px; display:flex; align-items:center; gap:14px;">
+      <span style="font-size:26px;">📘</span>
+      <span><span style="display:block; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:0.5px;">FACEBOOK</span><span style="font-weight:700; color:var(--navy);">NextStep Africa</span></span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="logo" style="color:#fff; margin-bottom:12px;">
+        <span class="mark"><svg viewBox="0 0 40 36"><polygon points="14,2 24,2 19,12" fill="#1F9D55"/><polygon points="20,2 30,2 25,12" fill="#F4B400"/><polygon points="17,10 27,10 22,20" fill="#E8192C"/></svg></span>
+        <span style="color:#fff;">NEXTSTEP</span><span style="color:var(--red);">AFRICA</span>
+      </div>
+      <p style="font-size:13px; line-height:1.6;">Un média citoyen dédié à la promotion de la jeunesse et à l'accès à l'information sur les opportunités qui la concernent.</p>
+      <p style="font-size:13px; line-height:1.8; margin-top:12px;">
+        💬 <a href="https://wa.me/2290151159799" style="color:#B9BFE0;">+229 01 51 15 97 99</a><br>
+        ✉️ <a href="mailto:nextstepafrica@gmail.com" style="color:#B9BFE0;">nextstepafrica@gmail.com</a>
+      </p>
+    </div>
+    <div>
+      <h4>Rubriques</h4>
+      <ul><li>Bourses</li><li>Emploi</li><li>Formation</li><li>Financement</li></ul>
+    </div>
+    <div>
+      <h4>Accès rapide</h4>
+      <ul><li>Concours nationaux</li><li>Compétitions</li><li>Entrepreneuriat</li><li>Agenda</li></ul>
+    </div>
+    <div>
+      <h4>Newsletter</h4>
+      <p style="font-size:13px; margin-bottom:10px;">Recevez les nouvelles opportunités chaque semaine.</p>
+      <div style="display:flex; gap:8px;">
+        <input type="email" placeholder="Votre email" style="flex:1; padding:9px; border-radius:6px; border:none; font-size:13px;">
+        <button style="background:var(--red); color:#fff; border:none; padding:9px 14px; border-radius:6px; font-weight:700;">OK</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <div>© 2026 NextStep Africa. Tous droits réservés.</div>
+    <div>Site de démonstration — les paiements affichés ici sont simulés.</div>
+  </div>
+</footer>
+
+<!-- ================= DETAIL OVERLAY ================= -->
+<div class="overlay" id="overlay">
+  <div class="detail">
+    <div class="detail-head">
+      <button class="close" onclick="closeDetail()">✕</button>
+      <div class="type" id="dType">BOURSE</div>
+      <h2 id="dTitle">Titre de l'offre</h2>
+    </div>
+    <div class="detail-body">
+      <div class="infogrid">
+        <div class="infobox"><div class="lbl">Pays</div><div class="val" id="dCountry">—</div></div>
+        <div class="infobox"><div class="lbl">Début</div><div class="val" id="dStart">—</div></div>
+        <div class="infobox"><div class="lbl">Date limite</div><div class="val" id="dEnd">—</div></div>
+      </div>
+      <div class="teaser-text" id="dTeaser">—</div>
+
+      <div id="lockedBlock">
+        <div class="locked-section">
+          <h4>🔒 La suite de l'offre</h4>
+          <div class="locked-real-text" id="lockedSnippet">—</div>
+          <button class="unlock-cta" onclick="openPay()">🔓 Débloquer pour lire la suite</button>
+          <div class="price-note">Paiement unique — <span id="dPrice">500 FCFA</span> — accès permanent à cette offre</div>
+        </div>
+      </div>
+
+      <div class="unlocked-content" id="unlockedContent">
+        <div class="ok-tag">✓ ACCÈS DÉBLOQUÉ</div>
+        <div id="fullDetailText"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAYMENT MODAL ================= -->
+<div class="paymodal" id="paymodal">
+  <div class="paycard">
+    <h3>Débloquer l'offre</h3>
+    <div class="sub" id="paySub">Paiement sécurisé par KkiaPay — MTN, Moov, Celtiis Cash, Wave ou carte bancaire.</div>
+
+    <div id="payFlow">
+      <label style="font-size:12.5px; font-weight:700; color:var(--muted); display:block; margin-bottom:5px;">Ton nom</label>
+      <input type="text" id="custName" placeholder="Ex: Aïcha Dossou" style="width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:9px; font-size:14px; margin-bottom:12px;">
+
+      <label style="font-size:12.5px; font-weight:700; color:var(--muted); display:block; margin-bottom:5px;">Ton numéro WhatsApp</label>
+      <input type="tel" id="custPhone" placeholder="Ex: 97000000" style="width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:9px; font-size:14px; margin-bottom:6px;">
+      <div class="hint" style="text-align:left; margin-top:0; margin-bottom:16px;">C'est sur ce numéro que tu recevras ton code de déblocage après vérification du paiement.</div>
+
+      <button class="btn-full" id="payNowBtn" onclick="payWithKkiaPay()">💳 Payer <span id="payAmountLabel">—</span></button>
+
+      <div class="hint">Autres moyens (PayPal, crypto) : bientôt disponibles.</div>
+
+      <div id="codeBox" style="display:none; margin-top:18px; padding-top:16px; border-top:1px dashed var(--line);">
+        <div class="hint" style="margin-top:0; margin-bottom:12px;">✅ Merci ! Ton paiement est en cours de vérification. Tu recevras ton code de déblocage par WhatsApp dans quelques minutes.</div>
+        <input class="codeinput" id="codeInput" maxlength="10" placeholder="CODE D'ACCÈS">
+        <button class="btn-full" onclick="tryUnlock()">Débloquer l'offre</button>
+        <div class="hint">Démo (avant configuration finale) : essaie <b>NSA2026</b>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const data = {
+    bourses: [
+      { type:"BOURSE", title:"Bourses MMoCRA 2026 — Mobilité climat & énergie (UE)", country:"Multi-pays africains", start:"31/07/2026", end:"15/09/2026", price:"500 FCFA",
+        teaser:"38 bourses entièrement financées pour un master, un doctorat, un stage ou une mobilité professionnelle en résilience climatique, énergie, agriculture ou eau, au sein d'un réseau d'universités africaines et de l'Université de Twente (Pays-Bas).",
+        full:"Programme : Multidisciplinary Mobility for a Climate Resilient Africa (MMoCRA), financé par l'Union européenne. Éligibilité : ressortissant d'un pays africain y résidant au moment de la candidature ; deux groupes cibles selon l'établissement d'origine. Candidature en ligne avec dossier académique complet avant le 15 septembre 2026, 17h (heure EAT). Lien officiel et contact du consortium inclus après déblocage." },
+      { type:"BOURSE", title:"Africa Prize for Engineering Innovation 2027", country:"Afrique (toutes régions)", start:"Candidatures ouvertes", end:"08/09/2026", price:"500 FCFA",
+        teaser:"La plus importante récompense africaine dédiée à l'innovation en ingénierie, soutenant la commercialisation de solutions techniques conçues par des innovateurs africains.",
+        full:"Organisateur : Royal Academy of Engineering (Royaume-Uni). Récompense : 50 000 £ pour le lauréat, plus accompagnement à la commercialisation. Éligibilité : innovateur africain porteur d'une solution d'ingénierie déployée ou en passe de l'être. Candidature en ligne avant le 8 septembre 2026. Lien du formulaire et contact inclus après déblocage." },
+      { type:"BOURSE", title:"Bourses Mastercard Foundation — Institut 2iE", country:"Burkina Faso", start:"Candidatures ouvertes", end:"À vérifier sur le site officiel", price:"500 FCFA",
+        teaser:"20 bourses complètes pour un cursus d'ingénieur (African Bachelor of Engineering), incluant logement, restauration et accompagnement professionnel.",
+        full:"Institut : 2iE (Institut international d'ingénierie de l'eau et de l'environnement). Couverture : scolarité, logement, restauration, accompagnement vers l'emploi. Éligibilité : Bac scientifique, moins de 25 ans, situation financière limitée, motivation pour l'entrepreneuriat ou l'ingénierie. Lien de candidature et contact inclus après déblocage." }
+    ],
+    emplois: [
+    ],
+    formations: [
+      { type:"FORMATION", title:"AfricaEducatesHer — Compétences numériques (Union Africaine)", country:"55 États membres de l'UA + diaspora", start:"Août 2026", end:"Cohortes mensuelles", price:"500 FCFA",
+        teaser:"Formation en ligne gratuite et certifiante en compétences numériques, éducation financière et entrepreneuriat, portée par le CIEFFA de l'Union africaine et ImpactHER.",
+        full:"Organisateur : Centre international pour l'éducation des filles et des femmes en Afrique (CIEFFA-UA) avec ImpactHER. Contenu : égalité des sexes dans l'éducation, compétences STEAM, éducation financière, entrepreneuriat. Format : 100% en ligne, cohortes mensuelles, langues FR/EN/PT. Lien de candidature inclus après déblocage." },
+      { type:"FORMATION", title:"Programme d'immersion des jeunes diplômés — CEDEAO", country:"Afrique de l'Ouest (CEDEAO)", start:"Cohorte 2026", end:"Candidature en continu", price:"500 FCFA",
+        teaser:"Un programme d'immersion professionnelle au sein des institutions de la CEDEAO pour les jeunes diplômés souhaitant contribuer à l'intégration régionale ouest-africaine.",
+        full:"Organisateur : Commission de la CEDEAO. Format : immersion professionnelle encadrée, mentorat, formations avancées. Éligibilité : jeune diplômé(e) ressortissant d'un pays membre de la CEDEAO. Dossier et lien officiel inclus après déblocage." }
+    ],
+    financement: [
+      { type:"FINANCEMENT", title:"Appel à projets AEYA — Espaces de Jeunesse", country:"Afrique centrale, de l'Est et australe", start:"20/07/2026", end:"07/08/2026", price:"700 FCFA",
+        teaser:"Subvention jusqu'à 40 000 € par projet pour des organisations de jeunesse (18-30 ans) portant des espaces de jeunesse : coworking, fablab, bibliothèque ou centre communautaire.",
+        full:"Organisateur : Africa-Europe Youth Academy (AEYA), financé par l'UE. Montant : subvention complémentaire de 40 000 € par projet, durée 6 à 12 mois. Éligibilité : organisations à au moins 75% dirigées par des 18-30 ans, existence légale d'au moins un an. 30 projets sélectionnés au total. Dossier et lien inclus après déblocage." },
+      { type:"FINANCEMENT", title:"CAP Innovation 2026 — OIF", country:"Espace francophone", start:"Candidatures ouvertes", end:"Sélection dès septembre 2026", price:"500 FCFA",
+        teaser:"Programme de l'OIF pour jeunes porteurs de projets innovants dans l'éducation, la transition écologique, les industries culturelles ou l'engagement social, avec formation intensive et mise en réseau.",
+        full:"Organisateur : Organisation internationale de la Francophonie (OIF). Phase 1 (sept. 2026) : sélection de 100 jeunes lauréats pour un programme intensif de formation. Engagement : créer une structure juridique à but lucratif avant le 30 septembre 2026 si retenu. Formulaire, budget prévisionnel et pièce d'identité requis. Lien de candidature inclus après déblocage." }
+    ],
+    competitions: [
+      { type:"CONCOURS", title:"SIREXE Hackathon 2026", country:"Côte d'Ivoire", start:"13/07/2026", end:"31/08/2026", price:"500 FCFA",
+        teaser:"Concours national d'innovation autour des mines, du pétrole et de l'énergie, ouvert aux étudiants, développeurs, chercheurs et start-ups, avec plus de 17,5 millions FCFA de dotation.",
+        full:"Organisateur : Ministère des Mines, du Pétrole et de l'Énergie de Côte d'Ivoire, dans le cadre du salon SIREXE 2026. Équipes de 3 à 5 personnes. Prix : 10 000 000 FCFA (1er), 5 000 000 FCFA (2e), 2 500 000 FCFA (3e). Calendrier : sélection des 20 meilleures équipes début septembre, finale en novembre 2026. Lien d'inscription et contact inclus après déblocage." },
+      { type:"CONCOURS", title:"Concours de la fonction publique — sessions 2026/2027", country:"Bénin / Côte d'Ivoire", start:"Variable selon le corps", end:"Voir calendrier officiel", price:"500 FCFA",
+        teaser:"Plusieurs concours administratifs (ENA, corps techniques, santé, éducation) sont annoncés ou en cours pour les sessions 2026 et 2027 dans la sous-région.",
+        full:"À vérifier selon le corps visé : ministères de la Fonction publique du Bénin et de Côte d'Ivoire publient régulièrement de nouveaux avis de concours (ENA, CAFOP, santé, eaux et forêts, etc.). Conditions d'âge et de diplôme variables. Lien vers le portail officiel et rappel des dates clés inclus après déblocage." }
+    ]
+  };
+
+  function renderGrid(id, items){
+    const el = document.getElementById(id);
+    if(!items || items.length === 0){ el.innerHTML = '<p style="color:var(--muted); font-size:14px;">Aucune offre pour le moment dans cette catégorie.</p>'; return; }
+    el.innerHTML = items.map((it, i) => `
+      <div class="card" data-idx="${i}">
+        <div class="thumb"><span class="badge-new">NOUVEAU</span><span class="initials">${(it.country||'--').slice(0,2).toUpperCase()}</span></div>
+        <div class="body">
+          <div class="type">${it.type}</div>
+          <h3>${it.title}</h3>
+          <div class="country">📍 ${it.country}</div>
+          <div class="foot">
+            <div class="deadline">Limite : ${it.end}</div>
+            <div class="lockbtn">🔒 Voir</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    // Gestionnaires de clic attachés directement en JS (plus robuste que les onclick
+    // inline : aucun risque de casse à cause d'apostrophes ou de guillemets dans les textes).
+    Array.from(el.children).forEach((cardEl, i) => {
+      cardEl.addEventListener('click', () => openDetail(items[i]));
+    });
+  }
+
+  function renderAll(dataset){
+    renderGrid('grid-bourses', dataset.bourses);
+    renderGrid('grid-emplois', dataset.emplois);
+    renderGrid('grid-formations', dataset.formations);
+    renderGrid('grid-financement', dataset.financement);
+    renderGrid('grid-competitions', dataset.competitions);
+  }
+
+  // ⚠️ ÉTAPE UNIQUE À FAIRE : colle ici le lien "Publier sur le web" (format CSV) de ton Google Sheets.
+  // Tant que ce lien n'est pas rempli, le site affiche les offres de démonstration ci-dessus.
+  const SHEET_CSV_URL = ''; // Ex: 'https://docs.google.com/spreadsheets/d/e/XXXXX/pub?output=csv'
+
+  function loadData(){
+    if(!SHEET_CSV_URL){
+      renderAll(data); // pas encore configuré → on affiche les offres de démo locales
+      return;
+    }
+    Papa.parse(SHEET_CSV_URL, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      complete: function(results){
+        const grouped = { bourses:[], emplois:[], formations:[], financement:[], competitions:[] };
+        results.data.forEach(row => {
+          const cat = (row.categorie || '').trim().toLowerCase();
+          if(grouped[cat] && row.title){
+            grouped[cat].push({
+              type: row.type || '', title: row.title || '', country: row.country || '',
+              start: row.start || '', end: row.end || '', price: row.price || '500 FCFA',
+              teaser: row.teaser || '', full: row.full || ''
+            });
+          }
+        });
+        renderAll(grouped);
+      },
+      error: function(){ renderAll(data); } // en cas de problème, on retombe sur la démo locale
+    });
+  }
+  loadData();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  let currentItem = null;
+
+  function snippetOf(text, maxLen){
+    if(!text) return '';
+    let cutLen = maxLen;
+    if(text.length <= maxLen){
+      // Texte déjà court : on n'en montre qu'une partie (~55%) pour qu'il reste
+      // toujours quelque chose à débloquer, même sur une offre courte.
+      cutLen = Math.max(Math.floor(text.length * 0.55), 30);
+    }
+    if(text.length <= cutLen) return text; // texte vraiment minuscule : rien à couper
+    const cut = text.slice(0, cutLen);
+    const lastSpace = cut.lastIndexOf(' ');
+    return cut.slice(0, lastSpace > 0 ? lastSpace : cutLen) + '…';
+  }
+
+  function openDetail(it){
+    currentItem = it;
+    document.getElementById('dType').textContent = it.type;
+    document.getElementById('dTitle').textContent = it.title;
+    document.getElementById('dCountry').textContent = it.country;
+    document.getElementById('dStart').textContent = it.start;
+    document.getElementById('dEnd').textContent = it.end;
+    document.getElementById('dTeaser').textContent = it.teaser;
+    document.getElementById('lockedSnippet').textContent = snippetOf(it.full, 210);
+    document.getElementById('dPrice').textContent = it.price;
+    document.getElementById('lockedBlock').style.display = 'block';
+    document.getElementById('unlockedContent').classList.remove('show');
+    document.getElementById('overlay').classList.add('open');
+  }
+  function closeDetail(){ document.getElementById('overlay').classList.remove('open'); }
+
+  // ⚠️ À REMPLACER : ta clé publique KkiaPay (Tableau de bord KkiaPay → app.kkiapay.me/dashboard → Développeurs → Clé publique)
+  // Laisse KKIAPAY_SANDBOX = true pour tester sans vrai argent, passe-le à false une fois prêt à encaisser pour de vrai.
+  const KKIAPAY_PUBLIC_KEY = '8e5d2a1599884888a38a313a2ace85c91993c5ad';
+  const KKIAPAY_SANDBOX = true;
+
+  function openPay(){
+    document.getElementById('paymodal').classList.add('open');
+    document.getElementById('codeBox').style.display = 'none';
+    document.getElementById('payFlow').style.display = 'block';
+    document.getElementById('payAmountLabel').textContent = currentItem.price;
+  }
+  function closePay(){ document.getElementById('paymodal').classList.remove('open'); }
+
+  function payWithKkiaPay(){
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    if(!name || !phone){
+      alert('Merci de renseigner ton nom et ton numéro WhatsApp avant de payer.');
+      return;
+    }
+    const amount = parseInt(currentItem.price.replace(/[^0-9]/g,''), 10) || 0;
+
+    openKkiapayWidget({
+      amount: amount,
+      key: KKIAPAY_PUBLIC_KEY,
+      sandbox: KKIAPAY_SANDBOX,
+      phone: phone,
+      name: name,
+      reason: currentItem.title + ' — NextStep Africa',
+      data: JSON.stringify({ offre: currentItem.title, whatsapp: phone, nom: name })
+    });
+  }
+
+  // Écoute la confirmation du widget KkiaPay (mode "vérification manuelle" :
+  // on affiche simplement le message d'attente, la vraie confirmation se fait sur ton tableau de bord KkiaPay).
+  if (typeof addSuccessListener === 'function') {
+    addSuccessListener(function(resp){
+      document.getElementById('custName').disabled = true;
+      document.getElementById('codeBox').style.display = 'block';
+    });
+  }
+
+  function tryUnlock(){
+    const v = document.getElementById('codeInput').value.trim().toUpperCase();
+    if(v === 'NSA2026'){
+      closePay();
+      document.getElementById('lockedBlock').style.display = 'none';
+      document.getElementById('unlockedContent').classList.add('show');
+      document.getElementById('fullDetailText').textContent = currentItem.full;
+    } else {
+      const inp = document.getElementById('codeInput');
+      inp.style.borderColor = '#E8192C';
+      inp.placeholder = 'Code incorrect';
+      inp.value = '';
+    }
+  }
+
+  document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeDetail(); });
+  document.getElementById('paymodal').addEventListener('click', e=>{ if(e.target.id==='paymodal') closePay(); });
+</script>
+
+</body>
+</html>
